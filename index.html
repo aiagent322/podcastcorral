@@ -417,7 +417,7 @@
 
   .featured-card {
     background: var(--cream);
-    padding: 24px;
+    padding: 44px 24px 24px; /* top room for the Featured tag */
     display: flex;
     gap: 18px;
     align-items: flex-start;
@@ -1079,6 +1079,7 @@ const PODCASTS = [
   {
     id: 1,
     featured: true,
+    pinned: true, // always first, on both the Audio and Video tabs
     title: "The Almosta Cowboy",
     host: "Al Dunning",
     category: "training",
@@ -3082,7 +3083,7 @@ function filterPodcasts() {
 }
 
 function matchesPodcast(p) {
-  const fmtMatch = p.format === currentFormat;
+  const fmtMatch = p.pinned || p.format === currentFormat;
   const catMatch = currentFilter === 'all' || p.category === currentFilter;
   const searchMatch = !currentSearch ||
     p.title.toLowerCase().includes(currentSearch) ||
@@ -3100,7 +3101,7 @@ function thumb(u) { return u ? u.replace('/600x600bb.', '/300x300bb.') : u; }
 
 function renderAll() {
   const matching = PODCASTS.filter(matchesPodcast);
-  const featured = matching.filter(p => p.featured);
+  const featured = matching.filter(p => p.featured).sort((a, b) => !!b.pinned - !!a.pinned);
   const regular = matching.filter(p => !p.featured);
 
   const featuredGrid = document.getElementById('featuredGrid');
